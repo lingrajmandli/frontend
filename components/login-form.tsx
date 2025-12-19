@@ -45,16 +45,8 @@ export function LoginForm() {
       router.push("/home")
     } catch (err) {
       console.error("Login error:", err)
-      let errorMessage = "Login failed. Please try again."
-      if (err instanceof Error) {
-        errorMessage = err.message
-      } else if (err && typeof err === "object" && "message" in err) {
-        // in case a non-Error object with a message property was thrown
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        errorMessage = (err as any).message
-      }
+      const errorMessage = err instanceof Error ? err.message : "Login failed. Please try again."
       setError(errorMessage)
-    } finally {
       setIsLoading(false)
     }
   }

@@ -36,6 +36,25 @@ export interface ApiError {
   error?: string
 }
 
+async function extractErrorMessage(response: Response): Promise<string> {
+  const defaultMsg = `HTTP error! status: ${response.status}`
+  try {
+    const text = await response.text()
+    if (!text) return defaultMsg
+
+    // Try to parse JSON error body
+    try {
+      const parsed = JSON.parse(text)
+      return parsed?.message || parsed?.error || text || defaultMsg
+    } catch {
+      // Not JSON, return raw text
+      return text
+    }
+  } catch {
+    return defaultMsg
+  }
+}
+
 export async function registerUser(data: RegisterRequest): Promise<RegisterResponse> {
   try {
     const response = await fetch(`${API_BASE_URL}/user/register`, {
@@ -89,10 +108,12 @@ export async function loginUser(data: LoginRequest): Promise<LoginResponse> {
     })
 
     if (!response.ok) {
-      const errorData: ApiError = await response.json().catch(() => ({
-        message: `HTTP error! status: ${response.status}`,
-      }))
-      throw new Error(errorData.message || errorData.error || "Login failed")
+      const msg = await extractErrorMessage(response)
+      const errorMessage = msg || `Login failed (status: ${response.status})`
+      const err = new Error(errorMessage)
+      // attach status for callers who want to inspect it
+      ;(err as any).status = response.status
+      throw err
     }
 
     const result: LoginResponse = await response.json()
