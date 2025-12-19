@@ -1,0 +1,180 @@
+"use client"
+
+import type React from "react"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import Link from "next/link"
+import { Eye, EyeOff } from "lucide-react"
+import { useRouter } from "next/navigation"
+
+export function RegisterForm() {
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(false)
+  const [password, setPassword] = useState("")
+  const [confirmPassword, setConfirmPassword] = useState("")
+  const [passwordError, setPasswordError] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setPasswordError("")
+
+    if (password !== confirmPassword) {
+      setPasswordError("Passwords do not match")
+      return
+    }
+
+    setIsLoading(true)
+
+    setTimeout(() => {
+      setIsLoading(false)
+      router.push("/home")
+    }, 2000)
+  }
+
+  return (
+    <Card className="w-full max-w-sm mx-auto rounded-2xl bg-white/70 backdrop-blur-md border border-slate-200 shadow-lg animate-in zoom-in-95 duration-300 delay-150">
+      <CardHeader className="space-y-1 px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
+        <CardTitle className="text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight text-foreground">
+          Create an account
+        </CardTitle>
+        <CardDescription className="text-xs sm:text-sm md:text-base text-muted-foreground">
+          Enter your information to get started
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
+        <form onSubmit={onSubmit} className="space-y-2.5 sm:space-y-3.5">
+          <div className="space-y-1 sm:space-y-1.5">
+            <Label htmlFor="fullName" className="text-xs sm:text-sm font-medium text-foreground">
+              Full Name
+            </Label>
+            <Input
+              id="fullName"
+              placeholder="Your Name"
+              type="text"
+              autoCapitalize="words"
+              autoComplete="name"
+              autoCorrect="off"
+              disabled={isLoading}
+              required
+              className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
+            />
+          </div>
+          <div className="space-y-1 sm:space-y-1.5">
+            <Label htmlFor="phone" className="text-xs sm:text-sm font-medium text-foreground">
+              Phone Number
+            </Label>
+            <Input
+              id="phone"
+              placeholder="+91 9999999999"
+              type="tel"
+              autoComplete="tel"
+              disabled={isLoading}
+              required
+              className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
+            />
+          </div>
+          <div className="space-y-1 sm:space-y-1.5">
+            <Label htmlFor="place" className="text-xs sm:text-sm font-medium text-foreground">
+              Place
+            </Label>
+            <Input
+              id="place"
+              placeholder="village Name"
+              type="text"
+              autoCapitalize="words"
+              autoComplete="address-level2"
+              disabled={isLoading}
+              required
+              className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
+            />
+          </div>
+          <div className="space-y-1 sm:space-y-1.5">
+            <Label htmlFor="password" className="text-xs sm:text-sm font-medium text-foreground">
+              Create Password
+            </Label>
+            <div className="relative">
+              <Input
+                id="password"
+                placeholder="Create a password"
+                type={showPassword ? "text" : "password"}
+                autoCapitalize="none"
+                autoComplete="new-password"
+                disabled={isLoading}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4 sm:h-5 sm:w-5" />
+                ) : (
+                  <Eye className="h-4 w-4 sm:h-5 sm:w-5" />
+                )}
+              </button>
+            </div>
+          </div>
+          <div className="space-y-1 sm:space-y-1.5">
+            <Label htmlFor="confirmPassword" className="text-xs sm:text-sm font-medium text-foreground">
+              Re-enter Password
+            </Label>
+            <div className="relative">
+              <Input
+                id="confirmPassword"
+                placeholder="Re-enter your password"
+                type={showConfirmPassword ? "text" : "password"}
+                autoCapitalize="none"
+                autoComplete="new-password"
+                disabled={isLoading}
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="h-4 w-4 sm:h-5 sm:w-5" />
+                ) : (
+                  <Eye className="h-4 w-4 sm:h-5 sm:w-5" />
+                )}
+              </button>
+            </div>
+            {passwordError && <p className="text-xs sm:text-sm text-red-600">{passwordError}</p>}
+          </div>
+          <Button
+            type="submit"
+            className="w-full h-9 sm:h-10 text-sm sm:text-base bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-medium transition-colors"
+            disabled={isLoading}
+          >
+            {isLoading ? "Creating account..." : "Sign up"}
+          </Button>
+        </form>
+        <div className="mt-3 sm:mt-4 text-center text-xs sm:text-sm text-muted-foreground md:hidden">
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="text-primary font-medium hover:text-primary/80 transition-colors hover:underline underline-offset-2"
+          >
+            Sign in
+          </Link>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
