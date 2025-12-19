@@ -1,14 +1,42 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { User, Settings, LogOut, Menu, X, Upload, FileText, CreditCard, Heart, Zap, Train } from "lucide-react"
+import { isAuthenticated, clearUser } from "@/lib/auth"
 
 export default function HomePage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const router = useRouter()
+
+  useEffect(() => {
+    // Check if user is authenticated
+    const checkAuth = () => {
+      if (!isAuthenticated()) {
+        router.push("/login")
+      } else {
+        setIsLoading(false)
+      }
+    }
+    checkAuth()
+  }, [router])
+
+  const handleLogout = () => {
+    clearUser()
+    router.push("/login")
+  }
+
+  // Show loading or nothing while checking authentication
+  if (isLoading || !isAuthenticated()) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/background.png')" }}>
@@ -40,7 +68,7 @@ export default function HomePage() {
               <Link href="#" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
                 Settings
               </Link>
-              <Button variant="ghost" size="sm" className="text-slate-600 hover:text-slate-900">
+              <Button variant="ghost" size="sm" className="text-slate-600 hover:text-slate-900" onClick={handleLogout}>
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout
               </Button>
@@ -76,7 +104,10 @@ export default function HomePage() {
               >
                 Settings
               </Link>
-              <button className="w-full text-left px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-lg flex items-center">
+              <button
+                className="w-full text-left px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-lg flex items-center"
+                onClick={handleLogout}
+              >
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout
               </button>

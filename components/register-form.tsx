@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { registerUser } from "@/lib/api"
 
 export function RegisterForm() {
   const router = useRouter()
@@ -17,24 +18,68 @@ export function RegisterForm() {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [passwordError, setPasswordError] = useState("")
+  const [error, setError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    place: "",
+  })
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setPasswordError("")
+    setError("")
 
+    // Validation
     if (password !== confirmPassword) {
       setPasswordError("Passwords do not match")
       return
     }
 
+    if (!formData.name || !formData.phone || !formData.place || !password) {
+      setError("Please fill in all fields")
+      return
+    }
+
     setIsLoading(true)
 
-    setTimeout(() => {
-      setIsLoading(false)
+    try {
+      const response = await registerUser({
+        phone: formData.phone,
+        password: password,
+        name: formData.name,
+        place: formData.place,
+      })
+
+      // Store user data in localStorage
+      if (typeof window !== "undefined") {
+        localStorage.setItem("user", JSON.stringify(response.userId))
+      }
+
+      // Show success message
+      alert(`Registration successful! Welcome ${response.userId.name}`)
+
+      // Redirect to home page
       router.push("/home")
-    }, 2000)
+    } catch (err) {
+      console.error("Registration error:", err)
+      const errorMessage = err instanceof Error ? err.message : "Registration failed. Please try again."
+      setError(errorMessage)
+      setIsLoading(false)
+    }
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target
+    if (id === "fullName") {
+      setFormData({ ...formData, name: value })
+    } else if (id === "phone") {
+      setFormData({ ...formData, phone: value })
+    } else if (id === "place") {
+      setFormData({ ...formData, place: value })
+    }
   }
 
   return (
@@ -62,6 +107,8 @@ export function RegisterForm() {
               autoCorrect="off"
               disabled={isLoading}
               required
+              value={formData.name}
+              onChange={handleInputChange}
               className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
             />
           </div>
@@ -76,6 +123,8 @@ export function RegisterForm() {
               autoComplete="tel"
               disabled={isLoading}
               required
+              value={formData.phone}
+              onChange={handleInputChange}
               className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
             />
           </div>
@@ -91,6 +140,8 @@ export function RegisterForm() {
               autoComplete="address-level2"
               disabled={isLoading}
               required
+              value={formData.place}
+              onChange={handleInputChange}
               className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
             />
           </div>
@@ -157,6 +208,11 @@ export function RegisterForm() {
             </div>
             {passwordError && <p className="text-xs sm:text-sm text-red-600">{passwordError}</p>}
           </div>
+          {error && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-xs sm:text-sm text-red-600 whitespace-pre-line">{error}</p>
+            </div>
+          )}
           <Button
             type="submit"
             className="w-full h-9 sm:h-10 text-sm sm:text-base bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-medium transition-colors"

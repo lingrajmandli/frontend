@@ -10,10 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { loginUser } from "@/lib/api"
 
 export function LoginForm() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState("")
   const [formData, setFormData] = useState({
     phoneNumber: "",
     password: "",
@@ -22,14 +24,39 @@ export function LoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError("")
     setIsLoading(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    try {
+      const response = await loginUser({
+        phone: formData.phoneNumber,
+        password: formData.password,
+      })
 
-    console.log("Login data:", formData)
-    setIsLoading(false)
-    router.push("/home")
+      // Store user data in localStorage
+      if (typeof window !== "undefined") {
+        localStorage.setItem("user", JSON.stringify(response))
+      }
+
+      // Show success message
+      alert(`Welcome back, ${response.name}!`)
+
+      // Redirect to home page
+      router.push("/home")
+    } catch (err) {
+      console.error("Login error:", err)
+      let errorMessage = "Login failed. Please try again."
+      if (err instanceof Error) {
+        errorMessage = err.message
+      } else if (err && typeof err === "object" && "message" in err) {
+        // in case a non-Error object with a message property was thrown
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        errorMessage = (err as any).message
+      }
+      setError(errorMessage)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,6 +123,12 @@ export function LoginForm() {
               </button>
             </div>
           </div>
+
+          {error && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-xs sm:text-sm text-red-600 whitespace-pre-line">{error}</p>
+            </div>
+          )}
 
           <Button
             type="submit"

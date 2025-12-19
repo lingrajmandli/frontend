@@ -1,12 +1,16 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ArrowLeft, User, Phone, MapPin, Mail, Edit2, Save, CheckCircle2 } from "lucide-react"
+import { isAuthenticated } from "@/lib/auth"
 
 export default function ProfilePage() {
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(true)
   const [isEditing, setIsEditing] = useState(false)
   const [profile, setProfile] = useState({
     fullName: "John Doe",
@@ -21,6 +25,27 @@ export default function ProfilePage() {
     ration: false,
     passport: true,
   })
+
+  useEffect(() => {
+    // Check if user is authenticated
+    const checkAuth = () => {
+      if (!isAuthenticated()) {
+        router.push("/login")
+      } else {
+        setIsLoading(false)
+      }
+    }
+    checkAuth()
+  }, [router])
+
+  // Show loading while checking authentication
+  if (isLoading || !isAuthenticated()) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+      </div>
+    )
+  }
 
   const handleSave = () => {
     setIsEditing(false)
