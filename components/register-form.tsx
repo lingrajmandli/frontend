@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { registerUser } from "@/lib/api"
 
 export default function RegisterForm() {
   const router = useRouter()
@@ -17,15 +18,28 @@ export default function RegisterForm() {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [passwordError, setPasswordError] = useState("")
+  const [error, setError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    place: "",
+  })
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setPasswordError("")
+    setError("")
 
+    // Validation
     if (password !== confirmPassword) {
       setPasswordError("Passwords do not match")
+      return
+    }
+
+    if (!formData.name || !formData.phone || !formData.place || !password) {
+      setError("Please fill in all fields")
       return
     }
 
@@ -84,6 +98,8 @@ export default function RegisterForm() {
               autoCorrect="off"
               disabled={isLoading}
               required
+              value={formData.name}
+              onChange={handleInputChange}
               className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
             />
           </div>
@@ -99,6 +115,8 @@ export default function RegisterForm() {
               autoComplete="tel"
               disabled={isLoading}
               required
+              value={formData.phone}
+              onChange={handleInputChange}
               className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
             />
           </div>
@@ -115,6 +133,8 @@ export default function RegisterForm() {
               autoComplete="address-level2"
               disabled={isLoading}
               required
+              value={formData.place}
+              onChange={handleInputChange}
               className="h-9 sm:h-10 text-sm rounded-lg border-border bg-background text-foreground"
             />
           </div>
@@ -183,6 +203,11 @@ export default function RegisterForm() {
             </div>
             {passwordError && <p className="text-xs sm:text-sm text-red-600">{passwordError}</p>}
           </div>
+          {error && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-xs sm:text-sm text-red-600 whitespace-pre-line">{error}</p>
+            </div>
+          )}
           <Button
             type="submit"
             className="w-full h-9 sm:h-10 text-sm sm:text-base bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-medium transition-colors"

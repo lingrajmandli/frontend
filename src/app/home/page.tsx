@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { User, Settings, LogOut, Menu, X, Upload, FileText, CreditCard, Heart, Zap, Train } from "lucide-react"
+import { isAuthenticated, clearUser } from "@/lib/auth"
 
 export default function HomeClient() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const router = useRouter()
   
   const handleLogout = () => {
@@ -85,7 +87,10 @@ export default function HomeClient() {
               >
                 Settings
               </Link>
-              <button className="w-full text-left px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-lg flex items-center">
+              <button
+                className="w-full text-left px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 rounded-lg flex items-center"
+                onClick={handleLogout}
+              >
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout
               </button>
