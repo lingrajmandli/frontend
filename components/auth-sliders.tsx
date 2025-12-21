@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { RegisterForm } from "./register-form"
-import { LoginForm } from "./login-form"
+import  RegisterForm  from "./register-form"
+import  LoginForm  from "./login-form"
 
 export function AuthSlider() {
   const [activeForm, setActiveForm] = useState<"signup" | "login">("signup")

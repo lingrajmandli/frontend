@@ -11,7 +11,7 @@ import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
 import { useRouter } from "next/navigation"
 
-export function RegisterForm() {
+export default function RegisterForm() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const [password, setPassword] = useState("")
@@ -30,13 +30,34 @@ export function RegisterForm() {
     }
 
     setIsLoading(true)
-
-    setTimeout(() => {
+    const formData = new FormData(event.currentTarget)
+    const regestrationData = {
+      name: formData.get("name") as string,
+      phone: formData.get("phone") as string,
+      place: formData.get("place") as string,
+      password: formData.get("password") as string,
+    }
+    try {
+      const response = await fetch("http://localhost:8080/user/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(regestrationData),
+      })
+      const data = await response.json()
+      if (response.ok) {
+        alert("Registration successful! Please log in.")
+        router.push("/login")
+      } else {
+        setPasswordError(data.message || "Registration failed. Please try again.")
+      }
+    } catch (error) {
+      setPasswordError("An error occurred. Please try again.")
+    } finally {
       setIsLoading(false)
-      router.push("/home")
-    }, 2000)
+    }
   }
-
   return (
     <Card className="w-full max-w-sm mx-auto rounded-2xl bg-white/70 backdrop-blur-md border border-slate-200 shadow-lg animate-in zoom-in-95 duration-300 delay-150">
       <CardHeader className="space-y-1 px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
@@ -50,11 +71,12 @@ export function RegisterForm() {
       <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
         <form onSubmit={onSubmit} className="space-y-2.5 sm:space-y-3.5">
           <div className="space-y-1 sm:space-y-1.5">
-            <Label htmlFor="fullName" className="text-xs sm:text-sm font-medium text-foreground">
+            <Label htmlFor="name" className="text-xs sm:text-sm font-medium text-foreground">
               Full Name
             </Label>
             <Input
-              id="fullName"
+              id="name"
+              name="name"
               placeholder="Your Name"
               type="text"
               autoCapitalize="words"
@@ -71,7 +93,8 @@ export function RegisterForm() {
             </Label>
             <Input
               id="phone"
-              placeholder="+91 9999999999"
+              name="phone"
+              placeholder="s9999999999"
               type="tel"
               autoComplete="tel"
               disabled={isLoading}
@@ -85,6 +108,7 @@ export function RegisterForm() {
             </Label>
             <Input
               id="place"
+              name="place"
               placeholder="village Name"
               type="text"
               autoCapitalize="words"
@@ -101,6 +125,7 @@ export function RegisterForm() {
             <div className="relative">
               <Input
                 id="password"
+                name="password"
                 placeholder="Create a password"
                 type={showPassword ? "text" : "password"}
                 autoCapitalize="none"
@@ -132,6 +157,7 @@ export function RegisterForm() {
             <div className="relative">
               <Input
                 id="confirmPassword"
+                name="confirmPassword"
                 placeholder="Re-enter your password"
                 type={showConfirmPassword ? "text" : "password"}
                 autoCapitalize="none"

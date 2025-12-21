@@ -1,17 +1,24 @@
 "use client"
-import { useState } from "react"
+import React, { useState, useEffect } from "react"
 import Link from "next/link"
+import Cookies from "js-cookie"
 import { useRouter } from "next/navigation"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { User, Settings, LogOut, Menu, X, Upload, FileText, CreditCard, Heart, Zap, Train } from "lucide-react"
 
-export default function HomePage() {
+export default function HomeClient() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const router = useRouter()
+  
+  const handleLogout = () => {
+    Cookies.remove("token")
+    localStorage.removeItem("userName") // Clear name from storage
+    router.refresh()
+    router.push("/login")
+  }
 
-  return (
-    <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/background.png')" }}>
+  return <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/background.png')" }}>
       {/* Header */}
       <header className="backdrop-blur-md bg-white/70 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -40,7 +47,9 @@ export default function HomePage() {
               <Link href="#" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
                 Settings
               </Link>
-              <Button variant="ghost" size="sm" className="text-slate-600 hover:text-slate-900">
+              <Button
+              onClick={handleLogout}
+               variant="ghost" size="sm" className="text-slate-600 hover:text-slate-900">
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout
               </Button>
@@ -361,5 +370,4 @@ export default function HomePage() {
         </Card>
       </main>
     </div>
-  )
 }

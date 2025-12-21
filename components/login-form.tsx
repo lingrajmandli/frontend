@@ -2,6 +2,7 @@
 
 import type React from "react"
 
+import Cookies from "js-cookie"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,9 +12,10 @@ import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
 import { useRouter } from "next/navigation"
 
-export function LoginForm() {
+export default function LoginForm() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
   const [formData, setFormData] = useState({
     phoneNumber: "",
     password: "",
@@ -23,16 +25,47 @@ export function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setErrorMessage("")
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000))
-
-    console.log("Login data:", formData)
-    setIsLoading(false)
-    router.push("/home")
+    try {
+      const response = await fetch("http://localhost:8080/user/login", {
+        method: "POST",
+        headers: {  
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          phone : formData.phoneNumber,
+          password : formData.password
+        }),
+      })
+      if (response.ok) {
+        const data = await response.json()
+        console.log("Full Backend Response:", data)
+        Cookies.set("token", data.profileId.id, { expires: 7 })
+        localStorage.setItem("userName", data.name || "User");
+        setTimeout(() => {
+          router.refresh()
+          router.push("/home")
+        }, 500)
+      } else {
+        const errorText = await response.text();
+        if (response.status === 404) {
+          setErrorMessage("This phone number is not registered.");
+        } else if (response.status === 401) {
+          setErrorMessage("Incorrect password. Please try again.");
+        } else {
+          setErrorMessage(errorText || "Login failed. Please try again.");
+        }
+      }
+    } catch (error) {
+      setErrorMessage("An error occurred. Please try again.")
+    } finally { 
+      setIsLoading(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if(errorMessage) setErrorMessage("")
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -93,10 +126,13 @@ export function LoginForm() {
                 ) : (
                   <Eye className="h-4 w-4 sm:h-5 sm:w-5" />
                 )}
-              </button>
-            </div>
+          </button>
           </div>
-
+          {errorMessage && (
+            <div className="p-3 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg animate-in fade-in zoom-in duration-200">
+              {errorMessage}
+            </div>)}
+          </div>
           <Button
             type="submit"
             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white h-9 sm:h-10 text-sm sm:text-base font-medium mt-4 sm:mt-6"
@@ -106,7 +142,7 @@ export function LoginForm() {
           </Button>
 
           <p className="text-center text-xs sm:text-sm text-slate-600 mt-3 sm:mt-4 md:hidden">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link
               href="/"
               className="text-indigo-600 hover:text-indigo-700 font-medium hover:underline underline-offset-2"
