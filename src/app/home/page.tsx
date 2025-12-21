@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { User, Settings, LogOut, Menu, X, Upload, FileText, CreditCard, Heart, Zap, Train } from "lucide-react"
-import { isAuthenticated, clearUser } from "@/lib/auth"
 
 export default function HomeClient() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
